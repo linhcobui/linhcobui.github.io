@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme inline {
+	--color-paper: var(--paper);
+	--color-ink: var(--ink);
+	--color-red: var(--red);
+	--color-muted: var(--muted);
+	--font-grotesk: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+::selection {
+	background: var(--red);
+	color: var(--paper);
+}

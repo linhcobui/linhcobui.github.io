@@ -1,0 +1,26 @@
+{
+	// Starts the live preview server automatically when this folder is opened in VS Code
+	// (VS Code asks once to "Allow Automatic Tasks"). Then:
+	//   Cmd+Shift+P → "Simple Browser: Show" → http://localhost:3000
+	// Every save re-renders the poster instantly. Nothing is pushed.
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Preview poster",
+			"type": "shell",
+			"command": "bun install && bun dev",
+			"isBackground": true,
+			"runOptions": { "runOn": "folderOpen" },
+			"presentation": { "reveal": "silent", "panel": "dedicated" },
+			"problemMatcher": {
+				"owner": "next",
+				"pattern": { "regexp": "^x^" },
+				"background": {
+					"activesBegin": ".",
+					"beginsPattern": "Next\\.js",
+					"endsPattern": "Ready in"
+				}
+			}
+		}
+	]
+}

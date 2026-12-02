@@ -1,0 +1,267 @@
+/*
+ * The poster. One screen, no scroll, nothing moves.
+ * Open space on top for objects; three flush-left columns of text along the foot,
+ * in the manner of 1950s–60s Swiss concert and theatre posters.
+ * Sizes are tied to the viewport (vw / dvh) so the sheet scales as one.
+ */
+
+.poster {
+	/* tune these to resize everything at once */
+	--pad: clamp(16px, 3vmin, 44px);
+	--gap: clamp(12px, 1.6vw, 30px);
+	--fs: clamp(11px, min(1.18vw, 2dvh), 20px);
+	--fs-name: calc(var(--fs) * 2.7);
+
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	padding: var(--pad);
+	padding-top: max(var(--pad), env(safe-area-inset-top));
+	padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
+	display: grid;
+	/* text columns size to their longest line, so no line ever runs into the next column */
+	grid-template-columns: max-content max-content minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+	grid-template-areas:
+		"stage stage stage"
+		"about prog credit";
+	column-gap: calc(var(--fs) * 4);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: var(--fs);
+	line-height: 1.22;
+	letter-spacing: -0.005em;
+}
+
+.poster[data-lowercase] {
+	text-transform: lowercase;
+}
+
+.poster > * {
+	min-width: 0;
+}
+
+/* ── Open space and the objects in it ─────────────────── */
+
+.stage {
+	grid-area: stage;
+	position: relative;
+	/* run to the sheet's top and side edges; crop hard on the line above the text */
+	margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(var(--fs) * 2);
+	overflow: hidden;
+}
+
+.object {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	width: var(--w);
+}
+
+.object img {
+	display: block;
+	width: 100%;
+	height: auto;
+	user-select: none;
+}
+
+.object[data-mono] img {
+	filter: grayscale(1) contrast(1.35) brightness(1.04);
+}
+
+.object[data-dev] {
+	cursor: grab;
+	touch-action: none;
+}
+
+.object[data-dev]:active {
+	cursor: grabbing;
+}
+
+.caption {
+	position: fixed;
+	z-index: 30;
+	transform: translate(14px, 14px);
+	max-width: min(60vw, 36em);
+	white-space: pre-line;
+	padding: 0.25em 0.5em;
+	background: var(--paper);
+	color: var(--ink);
+	border: 1px solid var(--ink);
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 0.82em;
+	line-height: 1.35;
+	pointer-events: none;
+	text-transform: none;
+}
+
+.caption[data-flip] {
+	transform: translate(calc(-100% - 14px), 14px);
+}
+
+.placeholder {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 4 / 3;
+	padding: 1em;
+	border: 1px dashed var(--muted);
+	color: var(--muted);
+	text-align: center;
+	text-transform: none;
+}
+
+.devTag {
+	position: absolute;
+	left: 0;
+	top: 100%;
+	margin-top: 4px;
+	padding: 0.2em 0.5em;
+	background: var(--ink);
+	color: var(--paper);
+	font-size: 11px;
+	font-family: ui-monospace, monospace;
+	text-transform: none;
+	white-space: nowrap;
+	cursor: copy;
+	opacity: 0.85;
+}
+
+/* ── Text columns ─────────────────────────────────────── */
+
+.about {
+	grid-area: about;
+}
+
+.programme {
+	grid-area: prog;
+}
+
+.credit {
+	grid-area: credit;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.2em;
+}
+
+.name {
+	font-size: var(--fs-name);
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	/* sit the cap height on the first line of the neighbouring columns */
+	margin-top: -0.18em;
+}
+
+.date {
+	font-variant-numeric: tabular-nums;
+}
+
+.programme li {
+	white-space: nowrap;
+}
+
+.fullList {
+	display: inline-block;
+	margin-top: 1.22em;
+}
+
+/* Full list page */
+.listPage {
+	--pad: clamp(16px, 3vmin, 44px);
+	--fs: clamp(11px, min(1.18vw, 2dvh), 20px);
+	position: fixed;
+	inset: 0;
+	overflow: auto;
+	padding: var(--pad);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: var(--fs);
+	line-height: 1.22;
+	text-transform: lowercase;
+}
+
+.listPage .name {
+	margin: 0 0 1.5em;
+	font-size: calc(var(--fs) * 2.7);
+}
+
+.listPage ol {
+	margin-bottom: 1.22em;
+}
+
+.link {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+	text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.link:hover {
+	color: var(--red);
+	text-decoration-color: currentColor;
+}
+
+.links .link {
+	text-decoration: none;
+}
+
+.links .link:hover {
+	text-decoration: underline;
+}
+
+/* ── Portrait (phones, tall windows) ──────────────────── */
+
+@media (max-aspect-ratio: 1 / 1) {
+	.poster {
+		--fs: clamp(10px, min(3.4vw, 1.7dvh), 17px);
+		--fs-name: calc(var(--fs) * 2.4);
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 1fr auto auto auto;
+		grid-template-areas:
+			"stage"
+			"credit"
+			"about"
+			"prog";
+		row-gap: 1em;
+	}
+
+	.object {
+		left: var(--px);
+		top: var(--py);
+		width: var(--pw);
+	}
+
+	.stage {
+		margin-bottom: 0;
+	}
+
+	.credit {
+		gap: 0.4em;
+	}
+
+	.name {
+		margin-top: 0;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.1em;
+	}
+
+	.programme li {
+		white-space: normal;
+	}
+
+	.programme li[data-hide-portrait] {
+		display: none;
+	}
+}
+
+/* Short screens: drop dated lines so nothing scrolls. */
+@media (max-aspect-ratio: 1 / 1) and (max-height: 700px) {
+	.programme li:nth-child(n + 3) {
+		display: none;
+	}
+}
