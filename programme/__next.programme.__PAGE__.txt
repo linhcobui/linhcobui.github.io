@@ -1,0 +1,27 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/3qfy96eoyh-ek.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+b:I[97367,["$2"],"OutletBoundary"]
+c:"$Sreact.suspense"
+f:"ViewportBoundary"
+10:I[97367,["$2"],"$f"]
+11:"MetadataBoundary"
+12:I[97367,["$2"],"$11"]
+:HL["/_next/static/chunks/1-s3lbkh9if9e.css","style"]
+:HL["/_next/static/chunks/0ggac9abk0uzv.css","style"]
+6:X
+9:X
+9:C
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"yVNt0a_listPage","children":[["$","h1",null,{"className":"yVNt0a_name","children":"Linh-Co Bui"}],["$","ol",null,{"children":[["$","li","aug 2026-carnegie mellon university, pittsburgh",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"aug 2026"}]," ","carnegie mellon university, pittsburgh"]}],["$","li","mar 2026-general sir john monash scholarship, canberra",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"mar 2026"}]," ","general sir john monash scholarship, canberra"]}],["$","li","oct 2025-international astronautical congress, sydney",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"oct 2025"}]," ","international astronautical congress, sydney"]}],["$","li","sep 2025-b.eng + b.maths & compsci graduation, adelaide",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"sep 2025"}]," ","b.eng + b.maths & compsci graduation, adelaide"]}],["$","li","may 2025-beer run, lisboa/münchen/köln",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"may 2025"}]," ","beer run, lisboa/münchen/köln"]}],["$","li","dec 2024-stage at dassault systèmes, paris",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"dec 2024"}]," ","stage at dassault systèmes, paris"]}],["$","li","apr 2024-mit media lab intern, boston/adelaide",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"apr 2024"}]," ","mit media lab intern, boston/adelaide"]}],["$","li","jul 2023-first time seeing olympic dam",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"jul 2023"}]," ","first time seeing olympic dam"]}],["$","li","jul 2022-study exchange, maastricht",{"children":[["$","span",null,{"className":"yVNt0a_date","children":"jul 2022"}]," ","study exchange, maastricht"]}]]}],["$","a",null,{"href":"/","className":"yVNt0a_link","children":"← back"}]]}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0ggac9abk0uzv.css","precedence":"next"}]],["$","$Lb",null,{"children":["$","$c",null,{"name":"Next.MetadataOutlet","children":"$@d"}]}]]}],"p":"$@e","v":null,"s":"$6"}}]]
+7:[["children",{"s":"programme","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@8","v":"$9","s":"$6"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1-s3lbkh9if9e.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/3qfy96eoyh-ek.js","async":true}]],["$","html",null,{"lang":"en","className":"fxFCNG_variable","style":{"--paper":"#ecebe7","--ink":"#111111","--red":"#e3241b","--muted":"#6b6964"},"children":["$","body",null,{"className":"font-grotesk antialiased","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L10",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#ecebe7"}]]}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"full list · Linh-Co Bui"}],["$","meta","1",{"name":"description","content":"MSR student at the Carnegie Mellon Robotics Institute. Robot safety, uncertainty modelling and memory."}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@13","v":null,"s":"$6"}},"a":"$@14","u":"$@15","b":"2Lx3DZm61Ld5MkB7POrJn"}
+d:null
+6:300
+15:true
+6:C
+14:0
+8:"$undefined"
+5:"$undefined"
+13:"$undefined"
+e:"$undefined"
