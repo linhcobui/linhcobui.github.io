@@ -649,3 +649,114 @@
 .listPage .home {
 	text-decoration: none;
 }
+
+/* ── "a face to the name": a 4 × 4 grid ─────────────────── */
+
+.facePage {
+	--pad: clamp(16px, 3vmin, 44px);
+	--gap: clamp(14px, 2.6vmin, 36px);
+	--fs: clamp(11px, min(1.18vw, 2dvh), 20px);
+	position: fixed;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap);
+	padding: var(--pad);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: var(--fs);
+	line-height: 1.22;
+	text-transform: lowercase;
+}
+
+.faceHead {
+	height: calc(var(--fs) * 2.2);
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+}
+
+.faceHead .home {
+	font-size: 1.6em;
+	font-weight: 500;
+	letter-spacing: -0.03em;
+}
+
+/* the grid takes the largest size that fits the screen; every cell keeps the same shape */
+.faceGrid {
+	--head: calc(var(--fs) * 2.2);
+	--availW: calc(100vw - 2 * var(--pad));
+	--availH: calc(100dvh - 2 * var(--pad) - var(--head) - var(--gap));
+	--c: min(
+		(var(--availW) - 3 * var(--gap)) /
+		4,
+		(var(--availH) - 3 * var(--gap)) *
+		var(--cell) /
+		4
+	);
+	display: grid;
+	grid-template-columns: repeat(4, var(--c));
+	grid-auto-rows: calc(var(--c) / var(--cell));
+	gap: var(--gap);
+	margin: 0 auto;
+}
+
+.faceCell {
+	position: relative;
+	overflow: hidden;
+	outline: none;
+}
+
+.faceCell > img,
+.facePlaceholder {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.55;
+	transition: opacity 0.25s ease-out;
+}
+
+.facePlaceholder {
+	background: #b9b8b3;
+}
+
+.faceCaption {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: 0.6em;
+	text-align: center;
+	color: var(--ink);
+	opacity: 0;
+	transition: opacity 0.25s ease-out;
+	pointer-events: none;
+}
+
+.faceCell:hover > img,
+.faceCell:hover > .facePlaceholder,
+.faceCell:focus-visible > img,
+.faceCell:focus-visible > .facePlaceholder,
+.faceCell:focus > img,
+.faceCell:focus > .facePlaceholder {
+	opacity: 1;
+}
+
+.faceCell:hover > .faceCaption,
+.faceCell:focus > .faceCaption {
+	opacity: 1;
+}
+
+/* portrait screens: two columns sized by the width, and the page scrolls */
+@media (max-aspect-ratio: 1 / 1) {
+	.facePage {
+		--fs: clamp(10px, 3.4vw, 17px);
+		overflow-y: auto;
+	}
+
+	.faceGrid {
+		--c: calc((100vw - 2 * var(--pad) - var(--gap)) / 2);
+		grid-template-columns: repeat(2, var(--c));
+		padding-bottom: var(--pad);
+	}
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RichText } from "@/components/poster";
 import s from "@/components/poster/poster.module.css";
 import { site } from "@/content/site";
+import { FaceGrid } from "./face-grid";
 
 // One static page per entry in site.pages (cv, writing, research, …).
 export const dynamicParams = false;
@@ -24,6 +25,7 @@ export async function generateMetadata({
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
 	const page = find((await params).slug);
 	if (!page) return null;
+	if (page.grid) return <FaceGrid title={page.title} grid={page.grid} />;
 	return (
 		<main className={s.listPage}>
 			<h1 className={s.name}>

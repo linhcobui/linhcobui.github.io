@@ -54,7 +54,7 @@ export const site = {
 	 */
 	about: [
 		[
-			"i am a master of science in robotics student at the ",
+			"i am a master of science in robotics student at ",
 			{ text: "carnegie mellon university", href: "https://www.ri.cmu.edu/" },
 			" and a ",
 			{ text: "general sir john monash scholar", href: "https://www.johnmonash.com/" },
@@ -110,7 +110,7 @@ export const site = {
 			{ date: "2025 may", text: "beer run, [lisboa]/[münchen]/[köln]/[stockholm]" },
 			{ date: "2024 dec", text: "stage at dassault systèmes, [paris]" },
 			{ date: "2024 apr", text: "mit media lab intern, [boston]/[adelaide]" },
-			{ date: "2023 dec", text: "first time seeing a cow farm, [orini]/[auckland]" },
+			{ date: "2023 dec", text: "first time seeing a dairy farm, [orini]/[auckland]" },
 			{ date: "2023 jul", text: "first time seeing a copper mine, [roxby downs]" },
 			{ date: "2022 jul", text: "study exchange, [maastricht]" },
 			{ date: "2020 jun", text: "started b.eng + b.sci in physics, [adelaide]" },
@@ -152,9 +152,27 @@ export const site = {
 			slug: "in-person",
 			label: "a face to the name",
 			title: "a face to the name",
-			body: [["wip"]],
+			body: [],
+			/**
+			 * A 4 × 4 grid of pictures, all the same shape. Put files in public/faces/ and set
+			 * `src`; leave it out for a grey placeholder. `caption` shows over the picture on hover.
+			 */
+			grid: {
+				/** width / height of every cell */
+				aspect: 3 / 2,
+				items: Array.from({ length: 16 }, (_, i) => ({
+					src: undefined as string | undefined,
+					caption: `placeholder ${i + 1}`,
+				})),
+			},
 		},
-	] as { slug: string; label: string; title: string; body: Rich[] }[],
+	] as {
+		slug: string;
+		label: string;
+		title: string;
+		body: Rich[];
+		grid?: { aspect: number; items: { src?: string; caption: string }[] };
+	}[],
 	pageEmpty: "in progress.",
 	pageBack: "← back",
 
