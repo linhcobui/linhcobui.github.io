@@ -10,8 +10,8 @@
 // people's names). Works in any text, including inside a link's `text`.
 
 /**
- * `quiet` hides a piece until the cursor is over its paragraph (devices with a cursor only):
- * "fade" fades it out along the line, left to right; "hide" leaves it fully transparent.
+ * `quiet`: from the first quiet piece to the end of the paragraph, the text fades out along
+ * the line and stays faint until the cursor is over the paragraph (devices with a cursor only).
  */
 export type Piece = string | { text: string; href?: string; quiet?: "fade" | "hide" };
 export type Rich = readonly Piece[];

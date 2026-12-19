@@ -11,22 +11,28 @@ import { StageObject } from "./stage-object";
 
 export function RichText({ pieces }: { pieces: Rich }) {
 	// pieces are a fixed sequence, so their position is a stable key
-	let q = 0; // hidden pieces count up, so they unroll one after another
-	return pieces.map((piece, i) => {
-		const key = `${i}`;
+	const render = (piece: Rich[number], key: string) => {
 		if (typeof piece === "string") return <Marked key={key} text={piece} />;
-		const quiet = piece.quiet ? s[piece.quiet === "fade" ? "quietFade" : "quietHide"] : "";
-		const style = piece.quiet === "hide" ? ({ "--qi": q++ } as React.CSSProperties) : undefined;
 		return piece.href ? (
-			<a key={key} href={piece.href} className={`${s.link} ${quiet}`} style={style}>
+			<a key={key} href={piece.href} className={s.link}>
 				<Marked text={piece.text} />
 			</a>
 		) : (
-			<span key={key} className={quiet} style={style}>
+			<span key={key}>
 				<Marked text={piece.text} />
 			</span>
 		);
-	});
+	};
+	// everything from the first quiet piece on shares one mask, so the fade runs smoothly
+	// through the letters (across line breaks too) rather than word by word
+	const first = pieces.findIndex((p) => typeof p !== "string" && p.quiet);
+	if (first < 0) return pieces.map((p, i) => render(p, `${i}`));
+	return [
+		...pieces.slice(0, first).map((p, i) => render(p, `${i}`)),
+		<span key="quiet" className={s.quiet}>
+			{pieces.slice(first).map((p, i) => render(p, `${first + i}`))}
+		</span>,
+	];
 }
 
 /** Add the file's modified time to its URL so a replaced picture never shows stale from cache. */
