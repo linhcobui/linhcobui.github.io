@@ -154,6 +154,18 @@
 		transition: --sweep 0.3s ease-out;
 	}
 
+	/* a bigger hover target: the cursor only has to come near the paragraph */
+	p:has(> .quiet) {
+		position: relative;
+	}
+
+	p:has(> .quiet)::after {
+		content: "";
+		position: absolute;
+		inset: -1.2em -2.5em;
+		z-index: -1;
+	}
+
 	p:hover > .quiet {
 		--sweep: calc(100% + 1em);
 	}
