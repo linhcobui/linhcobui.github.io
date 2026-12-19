@@ -54,7 +54,7 @@ export const site = {
 	 */
 	about: [
 		[
-			"i'm a master of science in robotics student at the ",
+			"i am a master of science in robotics student at the ",
 			{ text: "carnegie mellon university", href: "https://www.ri.cmu.edu/" },
 			" and a ",
 			{ text: "general sir john monash scholar", href: "https://www.johnmonash.com/" },
