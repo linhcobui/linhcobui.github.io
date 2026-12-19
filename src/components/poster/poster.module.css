@@ -162,11 +162,13 @@
 	p:has(> .quiet)::after {
 		content: "";
 		position: absolute;
-		inset: -1.2em -2.5em;
+		inset: -1.2em -2.5em -2.5em;
 		z-index: -1;
 	}
 
-	p:hover > .quiet {
+	/* …and the paragraph right under it counts too */
+	p:hover > .quiet,
+	p:has(+ p:hover) > .quiet {
 		--sweep: calc(100% + 1em);
 	}
 }

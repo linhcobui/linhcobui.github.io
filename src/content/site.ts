@@ -167,7 +167,6 @@ export const site = {
 		{
 			src: "/objects/satellite-rib.png",
 			alt: "A machined aluminium rib I designed for a satellite",
-			caption: "structural rib design for 6u cubesat for inovor technologies",
 			desktop: false,
 			portrait: { x: 18, y: 0, width: 88 },
 		},
