@@ -54,7 +54,9 @@ export const site = {
 	 */
 	about: [
 		[
-			"i'm a master of science in robotics at carnegie mellon university and a ",
+			"i'm a master of science in robotics student at the ",
+			{ text: "carnegie mellon university", href: "https://www.ri.cmu.edu/" },
+			" and a ",
 			{ text: "general sir john monash scholar", href: "https://www.johnmonash.com/" },
 			".",
 		],
@@ -111,6 +113,7 @@ export const site = {
 			{ date: "2023 dec", text: "first time seeing a cow farm, [orini]/[auckland]" },
 			{ date: "2023 jul", text: "first time seeing a copper mine, [roxby downs]" },
 			{ date: "2022 jul", text: "study exchange, [maastricht]" },
+			{ date: "2020 jun", text: "started b.eng + b.sci in physics, [adelaide]" },
 		] as { date: string; text: string }[],
 	},
 

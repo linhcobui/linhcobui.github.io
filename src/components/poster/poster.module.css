@@ -75,7 +75,11 @@
 	letter-spacing: -0.03em;
 }
 
-/* the bio: paragraphs, set justified */
+/* the bio: bold, paragraphs, set justified */
+.about {
+	font-weight: 500;
+}
+
 .about p + p {
 	margin-top: 1.22em;
 }
@@ -90,7 +94,7 @@
 /*
  * Quiet until looked at (devices with a cursor only; phones show everything).
  * Nothing goes below 5% (--q-floor), so you can always tell there is text there.
- * Updates: start at 80% (--q-top) so they don't compete with the bio, then fade down
+ * Updates: start at 60% (--q-top) so they don't compete with the bio, then fade down
  * the list from line --fa to line --fb (see fadeLines in index.tsx). On hover the
  * full-strength part unrolls downwards (--roll).
  * Bio: a "fade" piece fades out left to right, "hide" pieces sit at the floor; on hover
@@ -111,7 +115,7 @@
 @media (hover: hover) {
 	.programme,
 	.about {
-		--q-top: rgb(0 0 0 / 0.8);
+		--q-top: rgb(0 0 0 / 0.6);
 		--q-floor: rgb(0 0 0 / 0.05);
 	}
 
@@ -162,6 +166,7 @@
 }
 
 .date {
+	color: var(--red);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -184,8 +189,16 @@
 /* places and people, marked with [brackets] in site.ts */
 .mark {
 	color: var(--blue);
-	/* keep a name together: "dr south" never splits across lines */
+	/* keep a name together and evenly spaced: "dr south" never splits or stretches in justified text */
+	display: inline-block;
 	white-space: nowrap;
+}
+
+/* names are inline-blocks, so a linked one draws its own underline */
+.link .mark {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
 }
 
 /* a person's name that is also a link stays blue, underline included */
