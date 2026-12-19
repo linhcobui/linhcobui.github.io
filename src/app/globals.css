@@ -3,7 +3,10 @@
 @theme inline {
 	--color-paper: var(--paper);
 	--color-ink: var(--ink);
+	--color-link: var(--link);
 	--color-red: var(--red);
+	--color-blue: var(--blue);
+	--color-orange: var(--orange);
 	--color-muted: var(--muted);
 	--font-grotesk: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }

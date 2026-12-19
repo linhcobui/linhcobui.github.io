@@ -5,11 +5,19 @@
 //
 // Rich text: a line is a list of pieces. A piece is either plain text or
 // `{ text, href }` for a link.
+//
+// Highlights: put [square brackets] around words to set them in blue (places,
+// people's names). Works in any text, including inside a link's `text`.
 
-export type Piece = string | { text: string; href: string };
+/**
+ * `quiet` hides a piece until the cursor is over its paragraph (devices with a cursor only):
+ * "fade" fades it out along the line, left to right; "hide" leaves it fully transparent.
+ */
+export type Piece = string | { text: string; href?: string; quiet?: "fade" | "hide" };
 export type Rich = readonly Piece[];
+export type Paragraph = Rich;
 
-/** Where an object sits in the open space: percentages of that space. */
+/** Where an object sits on a phone: percentages of the open space above the text. */
 export type Placement = { x: number; y: number; width: number };
 
 export type PosterObject = {
@@ -17,10 +25,10 @@ export type PosterObject = {
 	src: string;
 	/** Describes the picture for screen readers. */
 	alt: string;
-	/** Landscape screens. */
-	place: Placement;
-	/** Phones. Falls back to `place`. */
-	portrait?: Placement;
+	/** Phones. (Desktop positions live in layout.json, set with design mode.) */
+	portrait: Placement;
+	/** false: phones only (on desktop the rib band takes its place). */
+	desktop?: boolean;
 	/** Shown in code type next to the cursor when you hover the picture. `\n` starts a new line. */
 	caption?: string;
 	/** true: turn a colour photo black-and-white and high-contrast in the browser. (The pictures in public/objects/ are already processed.) */
@@ -40,49 +48,70 @@ export const site = {
 
 	name: "Linh-Co Bui",
 
-	/** First column. Each entry is one line. */
+	/**
+	 * The bio. Each entry is a paragraph; on desktop it fills its column edge to edge.
+	 * Give a piece `quiet: "fade"` or `quiet: "hide"` to keep it out of sight until hovered.
+	 */
 	about: [
-		["carnegie mellon university"],
-		["the robotics institute"],
-		["supervised by ", { text: "prof. andrea bajcsy", href: "https://www.cs.cmu.edu/~abajcsy/" }],
 		[
-			"at the ",
+			"i'm a master of science in robotics at carnegie mellon university and a ",
+			{ text: "general sir john monash scholar", href: "https://www.johnmonash.com/" },
+			".",
+		],
+		[
+			"i am advised by ",
+			{ text: "[prof. andrea bajcsy]", href: "https://www.cs.cmu.edu/~abajcsy/" },
+			" at the ",
 			{
 				text: "interactive and trustworthy robotics lab",
 				href: "https://cmu-intentlab.github.io/",
 			},
+			", where i focus my research on robot safety and intelligence.",
 		],
-		["master of science in robotics"],
-		["robot safety and intelligence"],
-		["previously university of adelaide"],
-		["home is where the heart is"],
-		["which is adelaide, south australia"],
-	] satisfies Rich[],
+		[
+			"previously i have had the pleasure of collaborating with ",
+			{ text: "[dr south]", href: "https://www.alphaxiv.org/@tobin-south" },
+			", ",
+			{ text: "[prof. dayoub]", href: "https://www.alphaxiv.org/@feras-dayoub", quiet: "fade" },
+			{ text: ", ", quiet: "hide" },
+			{ text: "[prof. chin]", href: "https://www.alphaxiv.org/@tat-jun-chin", quiet: "hide" },
+			{ text: ", ", quiet: "hide" },
+			{
+				text: "[prof. robertson]",
+				href: "https://scholar.google.com/citations?user=kxCnpPEAAAAJ&hl=en",
+				quiet: "hide",
+			},
+			{ text: " and ", quiet: "hide" },
+			{ text: "[dr latif]", href: "https://www.alphaxiv.org/@yasir-latif", quiet: "hide" },
+			{ text: ".", quiet: "hide" },
+		],
+		["home is where the heart is; adelaide, south australia."],
+	] satisfies Paragraph[],
 
 	/**
-	 * Second column: dated lines, newest first, one line each.
-	 * The poster shows the entries without `poster: false`; the full list page shows all.
+	 * Second column: dated lines, newest first, one line each. On devices with a cursor the
+	 * list fades smoothly from the top of the `fade.from` line (full strength) to the top of the
+	 * `fade.to` line (invisible), and everything
+	 * after stays invisible, until the cursor is over the list.
 	 */
 	programme: {
-		/** How many lines fit on a phone. */
-		show: { portrait: 4 },
-		fullListLabel: "see full list",
-		fullListTitle: "full list",
-		backLabel: "← back",
+		fade: { from: "2025 may", to: "2023 jul" },
 		entries: [
-			{ date: "aug 2026", text: "carnegie mellon university, pittsburgh" },
-			{ date: "mar 2026", text: "general sir john monash scholarship, canberra" },
-			{ date: "oct 2025", text: "international astronautical congress, sydney" },
+			{ date: "2026 aug", text: "carnegie mellon university, [pittsburgh]" },
+			{ date: "2026 jun", text: "tech-nomading, [brisbane]/[hanoi]" },
+			{ date: "2026 mar", text: "general sir john monash scholarship, [canberra]" },
+			{ date: "2025 oct", text: "international astronautical congress, [sydney]" },
 			{
-				date: "sep 2025",
-				text: "b.eng + b.maths & compsci graduation, adelaide",
+				date: "2025 sep",
+				text: "b.eng + b.maths & compsci graduation, [adelaide]",
 			},
-			{ date: "may 2025", text: "beer run, lisboa/münchen/köln" },
-			{ date: "dec 2024", text: "stage at dassault systèmes, paris" },
-			{ date: "apr 2024", text: "mit media lab intern, boston/adelaide" },
-			{ date: "jul 2023", text: "first time seeing olympic dam", poster: false },
-			{ date: "jul 2022", text: "study exchange, maastricht" },
-		] as { date: string; text: string; poster?: boolean }[],
+			{ date: "2025 may", text: "beer run, [lisboa]/[münchen]/[köln]/[stockholm]" },
+			{ date: "2024 dec", text: "stage at dassault systèmes, [paris]" },
+			{ date: "2024 apr", text: "mit media lab intern, [boston]/[adelaide]" },
+			{ date: "2023 dec", text: "first time seeing a cow farm, [orini]/[auckland]" },
+			{ date: "2023 jul", text: "first time seeing a copper mine, [roxby downs]" },
+			{ date: "2022 jul", text: "study exchange, [maastricht]" },
+		] as { date: string; text: string }[],
 	},
 
 	/** Bottom of the third column. */
@@ -94,43 +123,50 @@ export const site = {
 		},
 		{ text: "Substack", href: "https://substack.com/@linhco" },
 		{ text: "X", href: "https://x.com/LinhCoBui2" },
+		{ text: "email", href: "mailto:lbui@andrew.cmu.edu" },
 	],
 
 	/**
-	 * Things placed in the open space. Drop the photo into public/objects/ and
-	 * point `src` at it. Photos on a plain white background work best (with
-	 * `mono: true` the white disappears into the paper); cut-out PNGs work too.
-	 * In the dev preview you can drag an object to move it and scroll on it to
-	 * resize; its label shows the numbers to paste back here.
+	 * Links to the site's own pages, each with its own box on the poster.
+	 * `slug` is the address (linhcobui.github.io/<slug>/). Write each page's text in
+	 * `body`, one paragraph per entry (rich text, like the bio); an empty page shows `pageEmpty`.
+	 */
+	pages: [
+		{
+			slug: "cv",
+			label: "curriculum vitae",
+			title: "curriculum vitae",
+			body: [
+				[
+					"wip, just email me at ",
+					{ text: "lbui@andrew.cmu.edu", href: "mailto:lbui@andrew.cmu.edu" },
+				],
+			],
+		},
+		{ slug: "writing", label: "writing", title: "writing", body: [["wip"]] },
+		{ slug: "research", label: "research", title: "research", body: [["wip"]] },
+		{
+			slug: "in-person",
+			label: "a face to the name",
+			title: "a face to the name",
+			body: [["wip"]],
+		},
+	] as { slug: string; label: string; title: string; body: Rich[] }[],
+	pageEmpty: "in progress.",
+	pageBack: "← back",
+
+	/**
+	 * Pictures on the poster. Put the file in public/objects/ and point `src` at it.
+	 * Desktop placement is in src/content/layout.json (drag it in design mode);
+	 * a new picture shows up in the top-left until you place it.
 	 */
 	objects: [
-		{
-			src: "/objects/submarine.png",
-			alt: "A submarine drone with its wiring showing through a clear hull",
-			caption: "autonomous submarine with dassault systèmes",
-			place: { x: 0, y: -14.1, width: 70 },
-			portrait: { x: -4, y: -1, width: 104 },
-		},
 		{
 			src: "/objects/satellite-rib.png",
 			alt: "A machined aluminium rib I designed for a satellite",
 			caption: "structural rib design for 6u cubesat for inovor technologies",
-			place: { x: 60, y: -56, width: 39 },
+			desktop: false,
 			portrait: { x: 18, y: 0, width: 88 },
-		},
-		{
-			src: "/objects/spot.png",
-			alt: "Boston Dynamics Spot, the robot I work on, holding a parcel",
-			place: { x: -0.8, y: 0.9, width: 20 },
-			portrait: { x: -2.6, y: -1.2, width: 38 },
-		},
-		{
-			src: "/objects/events.png",
-			alt: "Event-camera output: star clusters seen by a neuromorphic sensor",
-			caption:
-				"neuromorphic computing for star-tracking with\naustralian institute of machine learning",
-			place: { x: 18.3, y: 28.9, width: 40 },
-			portrait: { x: 47.2, y: 54.1, width: 36 },
 		},
 	] satisfies PosterObject[] as PosterObject[],
 } as const;

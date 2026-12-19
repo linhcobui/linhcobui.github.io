@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { RichText } from "@/components/poster";
+import s from "@/components/poster/poster.module.css";
+import { site } from "@/content/site";
+
+// One static page per entry in site.pages (cv, writing, research, …).
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+	return site.pages.map((p) => ({ slug: p.slug }));
+}
+
+const find = (slug: string) => site.pages.find((p) => p.slug === slug);
+
+export async function generateMetadata({
+	params,
+}: {
+	params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+	const page = find((await params).slug);
+	return { title: `${page?.title ?? ""} · ${site.meta.title}` };
+}
+
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+	const page = find((await params).slug);
+	if (!page) return null;
+	return (
+		<main className={s.listPage}>
+			<h1 className={s.name}>
+				<a href="/" className={s.home}>
+					{site.name}
+				</a>
+			</h1>
+			<h2>{page.title}</h2>
+			{(page.body.length ? page.body : [[site.pageEmpty]]).map((para) => (
+				<p key={JSON.stringify(para)}>
+					<RichText pieces={para} />
+				</p>
+			))}
+			<a href="/" className={s.link}>
+				{site.pageBack}
+			</a>
+		</main>
+	);
+}

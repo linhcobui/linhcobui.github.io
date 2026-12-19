@@ -21,11 +21,11 @@ Tailwind, bun, Biome. Exported as static HTML for GitHub Pages.
 | Colours | `src/content/theme.ts` |
 | Type size, grid | the variables at the top of `src/components/poster/poster.module.css` |
 
-**Placing pictures:** in the preview, drag a picture to move it and scroll on it to resize.
-The black label under it shows its numbers; click the label to copy them, then paste over
-that object's `place:` (or `portrait:` on a phone-shaped window) in `site.ts`.
-Photos on plain white work best: with `mono: true` they turn black-and-white and the white
-drops into the paper.
+**Designing the desktop layout:** with the preview open on a wide window, design mode is on.
+Drag any block (text columns, name, links, pictures) to move it, scroll on it to resize, or click it and
+use the arrow keys (shift = bigger steps) and + / −. ⌘Z undoes, G shows a 12-column grid, D hides the
+handles. Every change saves itself to `src/content/layout.json`; "copy" in the bar copies the whole
+layout. The phone layout isn't affected — pictures there use `portrait` in `site.ts`.
 
 The poster never scrolls. If you add text and something gets cut off at the bottom,
 lower `programme.show` in `site.ts`, shorten the text, or nudge the `--fs-*` sizes.

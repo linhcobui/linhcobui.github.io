@@ -1,19 +1,32 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
+import layout from "@/content/layout.json";
 import { type Rich, site } from "@/content/site";
+import { type Layout, LayoutProvider, Movable, ObjectLayer } from "./design";
+import { Marked } from "./marked";
 import s from "./poster.module.css";
+import { RibBand } from "./rib-band";
+import { RIB_BAND } from "./ribs";
 import { StageObject } from "./stage-object";
 
-function RichText({ pieces }: { pieces: Rich }) {
-	return pieces.map((piece) =>
-		typeof piece === "string" ? (
-			piece
-		) : (
-			<a key={piece.href} href={piece.href} className={s.link}>
-				{piece.text}
+export function RichText({ pieces }: { pieces: Rich }) {
+	// pieces are a fixed sequence, so their position is a stable key
+	let q = 0; // hidden pieces count up, so they unroll one after another
+	return pieces.map((piece, i) => {
+		const key = `${i}`;
+		if (typeof piece === "string") return <Marked key={key} text={piece} />;
+		const quiet = piece.quiet ? s[piece.quiet === "fade" ? "quietFade" : "quietHide"] : "";
+		const style = piece.quiet === "hide" ? ({ "--qi": q++ } as React.CSSProperties) : undefined;
+		return piece.href ? (
+			<a key={key} href={piece.href} className={`${s.link} ${quiet}`} style={style}>
+				<Marked text={piece.text} />
 			</a>
-		),
-	);
+		) : (
+			<span key={key} className={quiet} style={style}>
+				<Marked text={piece.text} />
+			</span>
+		);
+	});
 }
 
 /** Add the file's modified time to its URL so a replaced picture never shows stale from cache. */
@@ -26,55 +39,94 @@ function versioned(src: string) {
 	}
 }
 
+/** "/objects/satellite-rib.png" → "satellite-rib", its key in layout.json. */
+const objectId = (src: string) => src.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
+
+const ribCaption = site.objects.find((o) => o.src.includes("satellite-rib"))?.caption;
+
+/** Where the updates' fade starts and ends, counted in lines from the top of the list. */
+function fadeLines() {
+	const dates = site.programme.entries.map((e) => e.date);
+	const a = dates.indexOf(site.programme.fade.from);
+	const b = dates.indexOf(site.programme.fade.to);
+	return a < 0 || b <= a ? null : { a, b };
+}
+
 export function Poster() {
 	const { programme } = site;
 
 	return (
-		<main className={s.poster} data-lowercase={site.lowercase || undefined}>
-			<div className={s.stage}>
-				{site.objects.map((o) => (
-					<StageObject key={o.src} object={{ ...o, src: versioned(o.src) }} />
-				))}
-			</div>
+		<LayoutProvider initial={layout as Layout}>
+			<main className={s.poster} data-lowercase={site.lowercase || undefined}>
+				<div className={s.stage}>
+					<RibBand caption={ribCaption} src={versioned(RIB_BAND.src)} />
+					<ObjectLayer
+						objects={site.objects.map((o) => ({
+							id: objectId(o.src),
+							desktop: o.desktop !== false,
+							node: <StageObject object={{ ...o, src: versioned(o.src) }} />,
+						}))}
+					/>
+				</div>
 
-			<section className={s.about}>
-				{site.about.map((line) => (
-					<p key={JSON.stringify(line)}>
-						<RichText pieces={line} />
-					</p>
-				))}
-			</section>
-
-			<section className={s.programme}>
-				<ol>
-					{programme.entries
-						.filter((e) => e.poster !== false)
-						.map((e, i) => (
-							<li
-								key={`${e.date}-${e.text}`}
-								data-hide-portrait={i >= programme.show.portrait || undefined}
-							>
-								<span className={s.date}>{e.date}</span> {e.text}
-							</li>
+				<Movable kind="text" id="about">
+					<section className={s.about}>
+						{site.about.map((para) => (
+							<p key={JSON.stringify(para)}>
+								<RichText pieces={para} />
+							</p>
 						))}
-				</ol>
-				<a href="/programme/" className={`${s.link} ${s.fullList}`}>
-					{programme.fullListLabel}
-				</a>
-			</section>
+					</section>
+				</Movable>
 
-			<section className={s.credit}>
-				<h1 className={s.name}>{site.name}</h1>
-				<ul className={s.links}>
-					{site.links.map((l) => (
-						<li key={l.href}>
-							<a href={l.href} className={s.link}>
-								{l.text}
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		</main>
+				<Movable kind="text" id="programme">
+					<section className={s.programme}>
+						<ol
+							className={fadeLines() ? s.fadeList : undefined}
+							style={
+								{
+									"--fa": fadeLines()?.a ?? 0,
+									"--fb": fadeLines()?.b ?? 0,
+								} as React.CSSProperties
+							}
+						>
+							{programme.entries.map((e) => (
+								<li key={`${e.date}-${e.text}`}>
+									<span className={s.date}>{e.date}</span> <Marked text={e.text} />
+								</li>
+							))}
+						</ol>
+					</section>
+				</Movable>
+
+				<section className={s.credit}>
+					<Movable kind="text" id="name">
+						<h1 className={s.name}>{site.name}</h1>
+					</Movable>
+					<Movable kind="text" id="links">
+						<ul className={s.links}>
+							{site.links.map((l) => (
+								<li key={l.href}>
+									<a href={l.href} className={s.link}>
+										{l.text}
+									</a>
+								</li>
+							))}
+						</ul>
+					</Movable>
+					<Movable kind="text" id="pages">
+						<ul className={s.pages}>
+							{site.pages.map((pg) => (
+								<li key={pg.slug}>
+									<a href={`/${pg.slug}/`} className={s.link}>
+										{pg.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</Movable>
+				</section>
+			</main>
+		</LayoutProvider>
 	);
 }

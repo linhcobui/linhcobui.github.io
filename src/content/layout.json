@@ -1,0 +1,41 @@
+{
+	"text": {
+		"about": {
+			"bar": 0,
+			"side": "after",
+			"size": 1.06,
+			"edge": "r",
+			"row": -11,
+			"width": 0.475
+		},
+		"programme": {
+			"bar": 4,
+			"side": "after",
+			"size": 1.09,
+			"edge": "r",
+			"row": -14
+		},
+		"name": {
+			"bar": 0,
+			"side": "after",
+			"size": 2.34,
+			"edge": "r",
+			"row": -14
+		},
+		"links": {
+			"bar": 0,
+			"side": "before",
+			"size": 1,
+			"edge": "l",
+			"row": -14
+		},
+		"pages": {
+			"bar": 0,
+			"edge": "l",
+			"side": "before",
+			"row": -11,
+			"size": 1
+		}
+	},
+	"objects": {}
+}

@@ -1,8 +1,12 @@
 /*
  * The poster. One screen, no scroll, nothing moves.
- * Open space on top for objects; three flush-left columns of text along the foot,
- * in the manner of 1950s–60s Swiss concert and theatre posters.
- * Sizes are tied to the viewport (vw / dvh) so the sheet scales as one.
+ *
+ * Desktop (wider than tall): every block is placed freely by
+ * src/content/layout.json — positions are % of the screen, so the whole sheet
+ * scales as one. Edit it by dragging in design mode (see design.tsx).
+ *
+ * Phones (taller than wide): a fixed stacked layout; pictures use `portrait`
+ * from site.ts. Design mode does nothing here.
  */
 
 .poster {
@@ -10,7 +14,6 @@
 	--pad: clamp(16px, 3vmin, 44px);
 	--gap: clamp(12px, 1.6vw, 30px);
 	--fs: clamp(11px, min(1.18vw, 2dvh), 20px);
-	--fs-name: calc(var(--fs) * 2.7);
 
 	position: fixed;
 	inset: 0;
@@ -18,14 +21,6 @@
 	padding: var(--pad);
 	padding-top: max(var(--pad), env(safe-area-inset-top));
 	padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
-	display: grid;
-	/* text columns size to their longest line, so no line ever runs into the next column */
-	grid-template-columns: max-content max-content minmax(0, 1fr);
-	grid-template-rows: 1fr auto;
-	grid-template-areas:
-		"stage stage stage"
-		"about prog credit";
-	column-gap: calc(var(--fs) * 4);
 	background: var(--paper);
 	color: var(--ink);
 	font-size: var(--fs);
@@ -37,26 +32,7 @@
 	text-transform: lowercase;
 }
 
-.poster > * {
-	min-width: 0;
-}
-
-/* ── Open space and the objects in it ─────────────────── */
-
-.stage {
-	grid-area: stage;
-	position: relative;
-	/* run to the sheet's top and side edges; crop hard on the line above the text */
-	margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(var(--fs) * 2);
-	overflow: hidden;
-}
-
-.object {
-	position: absolute;
-	left: var(--x);
-	top: var(--y);
-	width: var(--w);
-}
+/* ── Pictures ─────────────────────────────────────────── */
 
 .object img {
 	display: block;
@@ -65,17 +41,8 @@
 	user-select: none;
 }
 
-.object[data-mono] img {
+.object img[data-mono] {
 	filter: grayscale(1) contrast(1.35) brightness(1.04);
-}
-
-.object[data-dev] {
-	cursor: grab;
-	touch-action: none;
-}
-
-.object[data-dev]:active {
-	cursor: grabbing;
 }
 
 .caption {
@@ -99,58 +66,99 @@
 	transform: translate(calc(-100% - 14px), 14px);
 }
 
-.placeholder {
-	display: grid;
-	place-items: center;
-	aspect-ratio: 4 / 3;
-	padding: 1em;
-	border: 1px dashed var(--muted);
-	color: var(--muted);
-	text-align: center;
-	text-transform: none;
-}
-
-.devTag {
-	position: absolute;
-	left: 0;
-	top: 100%;
-	margin-top: 4px;
-	padding: 0.2em 0.5em;
-	background: var(--ink);
-	color: var(--paper);
-	font-size: 11px;
-	font-family: ui-monospace, monospace;
-	text-transform: none;
-	white-space: nowrap;
-	cursor: copy;
-	opacity: 0.85;
-}
-
-/* ── Text columns ─────────────────────────────────────── */
-
-.about {
-	grid-area: about;
-}
-
-.programme {
-	grid-area: prog;
-}
-
-.credit {
-	grid-area: credit;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	gap: 1.2em;
-}
+/* ── Text ─────────────────────────────────────────────── */
 
 .name {
-	font-size: var(--fs-name);
+	font-size: 2.7em;
 	font-weight: 500;
 	line-height: 1;
 	letter-spacing: -0.03em;
-	/* sit the cap height on the first line of the neighbouring columns */
-	margin-top: -0.18em;
+}
+
+/* the bio: paragraphs, set justified */
+.about p + p {
+	margin-top: 1.22em;
+}
+
+.about p {
+	text-align: justify;
+	/* no automatic hyphens; words wrap whole */
+	hyphens: manual;
+	text-wrap: pretty;
+}
+
+/*
+ * Quiet until looked at (devices with a cursor only; phones show everything).
+ * Nothing goes below 5% (--q-floor), so you can always tell there is text there.
+ * Updates: start at 80% (--q-top) so they don't compete with the bio, then fade down
+ * the list from line --fa to line --fb (see fadeLines in index.tsx). On hover the
+ * full-strength part unrolls downwards (--roll).
+ * Bio: a "fade" piece fades out left to right, "hide" pieces sit at the floor; on hover
+ * they unroll left to right, one after another (--qi, set per piece in index.tsx).
+ */
+@property --roll {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --sweep {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@media (hover: hover) {
+	.programme,
+	.about {
+		--q-top: rgb(0 0 0 / 0.8);
+		--q-floor: rgb(0 0 0 / 0.05);
+	}
+
+	.fadeList {
+		/* room above the trimmed first line, so its ascenders aren't masked off */
+		padding-top: 0.4em;
+		margin-top: -0.4em;
+		--roll: 0px;
+		mask-image: linear-gradient(
+			to bottom,
+			#000 var(--roll),
+			var(--q-top) var(--roll),
+			var(--q-top) calc(var(--roll) + 0.4em + var(--fa) * 1.22em),
+			var(--q-floor) calc(var(--roll) + 0.4em + var(--fb) * 1.22em)
+		);
+		transition: --roll 0.7s ease-in-out;
+	}
+
+	.programme:hover .fadeList {
+		--roll: calc(1.22em * 16);
+	}
+
+	/* fades from full to the floor along its own line; on hover the full part sweeps across */
+	.quietFade {
+		--sweep: 0%;
+		mask-image: linear-gradient(
+			to right,
+			#000 var(--sweep),
+			#000 var(--sweep),
+			var(--q-floor) calc(var(--sweep) + 100%)
+		);
+		transition: --sweep 0.35s ease-out;
+	}
+
+	.quietHide {
+		opacity: 0.05;
+		transition: opacity 0.3s ease-out;
+	}
+
+	p:hover > .quietFade {
+		--sweep: 100%;
+	}
+
+	p:hover > .quietHide {
+		opacity: 1;
+		transition-delay: calc(0.25s + var(--qi, 0) * 0.08s);
+	}
 }
 
 .date {
@@ -161,12 +169,431 @@
 	white-space: nowrap;
 }
 
-.fullList {
-	display: inline-block;
-	margin-top: 1.22em;
+.link {
+	color: var(--link);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+	text-decoration-color: currentColor;
 }
 
-/* Full list page */
+.link:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* places and people, marked with [brackets] in site.ts */
+.mark {
+	color: var(--blue);
+	/* keep a name together: "dr south" never splits across lines */
+	white-space: nowrap;
+}
+
+/* a person's name that is also a link stays blue, underline included */
+.link:has(.mark) {
+	color: var(--blue);
+}
+
+/* ── Desktop: the rib band sets the grid ──────────────── */
+/*
+ * Everything is measured in rib-tile widths (--T), so the composition keeps its
+ * proportions on any screen: it is centred, sits on the bottom edge, and the rib
+ * tiles repeat to fill the width. Keep these numbers in step with geometry() in ribs.ts.
+ */
+
+@media (min-aspect-ratio: 1001 / 1000) {
+	.poster,
+	.grid {
+		--T: min(68vw, 108.78dvh);
+		--W: calc(var(--T) / 0.68);
+		--H: calc(var(--T) * 0.9193);
+		--cx: calc((100vw - var(--W)) / 2);
+		--cy: calc(100dvh - var(--H));
+		--fs: calc(var(--T) * 0.01736);
+	}
+
+	.ribBand {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* each rib: --left (tile widths from the composition's left) and --drop (how far it runs off the bottom) come from RIB_BAND in ribs.ts */
+	.ribTile {
+		position: absolute;
+		left: calc(var(--cx) + var(--left) * var(--T));
+		bottom: calc(-1 * var(--drop) * var(--T));
+		width: var(--T);
+	}
+
+	.phoneOnly {
+		display: none;
+	}
+
+	.stage {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	.movable {
+		position: absolute;
+		rotate: var(--br, 0deg);
+	}
+
+	/* text hangs off a rib bar: --ax is that bar's edge, in tile widths */
+	/* --ay: the snap line the block's top sits on, in tile widths below the band's top */
+	/* trim the leading above each block's first line, so blocks on the same line align on their letters' tops */
+	.movableText {
+		text-box: trim-start cap alphabetic;
+		top: calc(100dvh - 0.274 * var(--T) + var(--ay) * var(--T));
+		font-size: calc(1em * var(--bs));
+		white-space: nowrap;
+	}
+
+	/* lowercase ascenders (the l of linh) rise ~0.044em above cap height: drop each block by that, in its own size */
+	.movableText > :first-child {
+		margin-top: 0.044em;
+	}
+
+	/* a block with a column width wraps and fills it edge to edge */
+	.movableText[style*="--aw"] {
+		width: calc(var(--aw) * var(--T));
+		white-space: normal;
+	}
+
+	.movableText[style*="--aw"] p {
+		text-align: justify;
+		/* no automatic hyphens; words wrap whole */
+		hyphens: manual;
+		text-wrap: pretty;
+	}
+
+	.movableText[data-side="after"] {
+		left: calc(var(--cx) + var(--ax) * var(--T));
+	}
+
+	.movableText[data-side="before"] {
+		right: calc(100vw - var(--cx) - var(--ax) * var(--T));
+	}
+
+	.movableObject {
+		left: var(--bx);
+		top: var(--by);
+		width: var(--bw);
+	}
+
+	/* right-aligned blocks (snapped by their right edge) set their lines flush right */
+	.movableText[data-side="before"] {
+		text-align: right;
+	}
+
+	/* design mode (dev preview only) */
+	.movable[data-design] {
+		cursor: grab;
+		outline: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+		outline-offset: 2px;
+	}
+
+	.movable[data-design]:active {
+		cursor: grabbing;
+	}
+
+	.movable[data-selected] {
+		outline: 1px solid var(--red);
+		z-index: 5;
+	}
+
+	.moveTag {
+		position: absolute;
+		left: 0;
+		top: 100%;
+		margin-top: 4px;
+		padding: 0.15em 0.45em;
+		background: var(--ink);
+		color: var(--paper);
+		font:
+			10px / 1.3 ui-monospace,
+			monospace;
+		text-transform: none;
+		white-space: pre;
+		pointer-events: none;
+		opacity: 0;
+	}
+
+	.movable[data-design]:hover > .moveTag,
+	.movable[data-selected] > .moveTag {
+		opacity: 0.9;
+	}
+
+	/* selected block: corner square resizes, the knob on a stem above rotates */
+	.handleResize,
+	.handleRotate {
+		position: absolute;
+		z-index: 6;
+		width: 12px;
+		height: 12px;
+		background: var(--paper);
+		border: 1.5px solid var(--red);
+		touch-action: none;
+	}
+
+	.handleWidth {
+		position: absolute;
+		z-index: 6;
+		top: 50%;
+		width: 6px;
+		height: 28px;
+		margin-top: -14px;
+		background: var(--red);
+		cursor: ew-resize;
+		touch-action: none;
+	}
+
+	.handleWidth[data-side="after"] {
+		right: -10px;
+	}
+
+	.handleWidth[data-side="before"] {
+		left: -10px;
+	}
+
+	.handleResize {
+		right: -8px;
+		bottom: -8px;
+		cursor: nwse-resize;
+	}
+
+	.handleRotate {
+		left: 50%;
+		top: -34px;
+		margin-left: -6px;
+		border-radius: 50%;
+		cursor: grab;
+	}
+
+	.handleRotate::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 100%;
+		width: 1px;
+		height: 20px;
+		background: var(--red);
+	}
+
+	/* G in design mode: the rib bars as guides */
+	.grid {
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+	}
+
+	.grid > i {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(100dvh - 0.274 * var(--T) + var(--y) * var(--T));
+		border-top: 1px dashed color-mix(in srgb, var(--red) 70%, transparent);
+	}
+
+	.grid > span {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: calc(var(--cx) + var(--l) * var(--T));
+		width: calc((var(--r) - var(--l)) * var(--T));
+		background: color-mix(in srgb, var(--red) 10%, transparent);
+		border-inline: 1px solid var(--red);
+		color: var(--red);
+		font:
+			9px / 1 ui-monospace,
+			monospace;
+		padding-top: 6px;
+		text-indent: 3px;
+		white-space: nowrap;
+	}
+}
+
+.designBar {
+	position: fixed;
+	top: 8px;
+	right: 8px;
+	z-index: 50;
+	display: flex;
+	gap: 2px;
+	padding: 2px;
+	background: var(--ink);
+	color: var(--paper);
+	font:
+		11px / 1 ui-monospace,
+		monospace;
+	text-transform: none;
+}
+
+.designBar > * {
+	padding: 5px 7px;
+}
+
+.designBar button {
+	cursor: pointer;
+}
+
+.designBar button:hover {
+	background: color-mix(in srgb, var(--paper) 18%, transparent);
+}
+
+.designBar [data-status="saving"] {
+	opacity: 0.6;
+}
+
+.designBar [data-status="error"] {
+	color: var(--red);
+}
+
+.designBar[data-off] {
+	opacity: 0.35;
+}
+
+.designBar[data-off]:hover {
+	opacity: 1;
+}
+
+.designPanel {
+	position: fixed;
+	top: 44px;
+	right: 8px;
+	z-index: 50;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: min(420px, 90vw);
+	padding: 10px;
+	background: var(--ink);
+	color: var(--paper);
+	font:
+		11px / 1.4 ui-monospace,
+		monospace;
+	text-transform: none;
+}
+
+.designPanel textarea {
+	height: 260px;
+	padding: 6px;
+	background: var(--paper);
+	color: var(--ink);
+	font: inherit;
+	resize: vertical;
+}
+
+.designPanel > div {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 6px;
+}
+
+.designPanel button {
+	padding: 5px 9px;
+	border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent);
+	cursor: pointer;
+}
+
+.designPanel button:hover {
+	background: color-mix(in srgb, var(--paper) 18%, transparent);
+}
+
+.designPanel [data-error] {
+	margin-right: auto;
+	color: var(--red);
+}
+
+/* ── Phones: fixed stacked layout ─────────────────────── */
+
+@media (max-aspect-ratio: 1 / 1) {
+	.poster {
+		--fs: clamp(10px, min(3.4vw, 1.7dvh), 17px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 1fr auto auto auto;
+		grid-template-areas:
+			"stage"
+			"credit"
+			"about"
+			"prog";
+		row-gap: 1em;
+	}
+
+	.ribBand {
+		display: none;
+	}
+
+	.phoneOnly {
+		display: contents;
+	}
+
+	/* design-mode wrappers step aside */
+	.movable {
+		display: contents;
+	}
+
+	/* copies of pictures are a desktop thing; phones show each picture once */
+	.copy {
+		display: none;
+	}
+
+	.moveTag,
+	.designBar,
+	.designPanel {
+		display: none;
+	}
+
+	.stage {
+		grid-area: stage;
+		position: relative;
+		margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+		overflow: hidden;
+	}
+
+	.object {
+		position: absolute;
+		left: var(--px);
+		top: var(--py);
+		width: var(--pw);
+	}
+
+	.about {
+		grid-area: about;
+	}
+
+	.programme {
+		grid-area: prog;
+	}
+
+	.credit {
+		grid-area: credit;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4em;
+	}
+
+	.name {
+		font-size: 2.4em;
+	}
+
+	.links,
+	.pages {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.1em;
+	}
+
+	.programme li {
+		white-space: normal;
+	}
+}
+
+/* ── Full list page and the other pages ───────────────── */
+
 .listPage {
 	--pad: clamp(16px, 3vmin, 44px);
 	--fs: clamp(11px, min(1.18vw, 2dvh), 20px);
@@ -183,85 +610,21 @@
 
 .listPage .name {
 	margin: 0 0 1.5em;
-	font-size: calc(var(--fs) * 2.7);
 }
 
 .listPage ol {
 	margin-bottom: 1.22em;
 }
 
-.link {
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.16em;
-	text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+.listPage h2 {
+	margin-bottom: 1.22em;
 }
 
-.link:hover {
-	color: var(--red);
-	text-decoration-color: currentColor;
+.listPage p {
+	max-width: 36em;
+	margin-bottom: 1.22em;
 }
 
-.links .link {
+.listPage .home {
 	text-decoration: none;
-}
-
-.links .link:hover {
-	text-decoration: underline;
-}
-
-/* ── Portrait (phones, tall windows) ──────────────────── */
-
-@media (max-aspect-ratio: 1 / 1) {
-	.poster {
-		--fs: clamp(10px, min(3.4vw, 1.7dvh), 17px);
-		--fs-name: calc(var(--fs) * 2.4);
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: 1fr auto auto auto;
-		grid-template-areas:
-			"stage"
-			"credit"
-			"about"
-			"prog";
-		row-gap: 1em;
-	}
-
-	.object {
-		left: var(--px);
-		top: var(--py);
-		width: var(--pw);
-	}
-
-	.stage {
-		margin-bottom: 0;
-	}
-
-	.credit {
-		gap: 0.4em;
-	}
-
-	.name {
-		margin-top: 0;
-	}
-
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.1em;
-	}
-
-	.programme li {
-		white-space: normal;
-	}
-
-	.programme li[data-hide-portrait] {
-		display: none;
-	}
-}
-
-/* Short screens: drop dated lines so nothing scrolls. */
-@media (max-aspect-ratio: 1 / 1) and (max-height: 700px) {
-	.programme li:nth-child(n + 3) {
-		display: none;
-	}
 }

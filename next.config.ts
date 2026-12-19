@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
 	output: "export",
 	// /programme/ → programme/index.html, which GitHub Pages serves directly.
 	trailingSlash: true,
+	// `*.dev.ts` files (the design-mode save route) only exist while running `next dev`.
+	pageExtensions: process.env.NODE_ENV === "development" ? ["tsx", "ts", "dev.ts"] : ["tsx", "ts"],
 	reactCompiler: true,
 	images: { unoptimized: true },
 	// Keep the dev-mode badge off the poster.
