@@ -8,7 +8,7 @@ export function FaceGrid({
 	grid,
 }: {
 	title: string;
-	grid: { aspect: number; items: { src?: string; caption: string }[] };
+	grid: { live: boolean; aspect: number; items: { src?: string; caption: string }[] };
 }) {
 	return (
 		<main className={s.facePage} style={{ "--cell": grid.aspect } as CSSProperties}>

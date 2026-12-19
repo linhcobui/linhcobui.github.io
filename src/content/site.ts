@@ -152,12 +152,14 @@ export const site = {
 			slug: "in-person",
 			label: "a face to the name",
 			title: "a face to the name",
-			body: [],
+			body: [["wip"]],
 			/**
 			 * A 4 × 4 grid of pictures, all the same shape. Put files in public/faces/ and set
 			 * `src`; leave it out for a grey placeholder. `caption` shows over the picture on hover.
 			 */
 			grid: {
+				/** false: the live site shows `body` ("wip"); the grid only shows in the dev preview */
+				live: false,
 				/** width / height of every cell */
 				aspect: 3 / 2,
 				items: Array.from({ length: 16 }, (_, i) => ({
@@ -171,7 +173,7 @@ export const site = {
 		label: string;
 		title: string;
 		body: Rich[];
-		grid?: { aspect: number; items: { src?: string; caption: string }[] };
+		grid?: { live: boolean; aspect: number; items: { src?: string; caption: string }[] };
 	}[],
 	pageEmpty: "in progress.",
 	pageBack: "← back",

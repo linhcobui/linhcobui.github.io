@@ -25,7 +25,8 @@ export async function generateMetadata({
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
 	const page = find((await params).slug);
 	if (!page) return null;
-	if (page.grid) return <FaceGrid title={page.title} grid={page.grid} />;
+	if (page.grid && (page.grid.live || process.env.NODE_ENV === "development"))
+		return <FaceGrid title={page.title} grid={page.grid} />;
 	return (
 		<main className={s.listPage}>
 			<h1 className={s.name}>
