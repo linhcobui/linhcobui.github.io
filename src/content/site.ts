@@ -40,7 +40,7 @@ export const site = {
 		url: "https://linhcobui.github.io",
 		title: "Linh-Co Bui",
 		description:
-			"MSR student at the Carnegie Mellon Robotics Institute. Robot safety, uncertainty modelling and memory.",
+			"Linh-Co Bui is a Master of Science in Robotics student at Carnegie Mellon University and a General Sir John Monash Scholar, researching robot safety and intelligence with Prof. Andrea Bajcsy at the Interactive and Trustworthy Robotics Lab.",
 	},
 
 	/** Set everything in lowercase, as on Swiss concert posters. */

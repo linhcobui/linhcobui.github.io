@@ -18,8 +18,12 @@ export async function generateMetadata({
 }: {
 	params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-	const page = find((await params).slug);
-	return { title: `${page?.title ?? ""} · ${site.meta.title}` };
+	const slug = (await params).slug;
+	const page = find(slug);
+	return {
+		title: `${page?.title ?? ""} · ${site.meta.title}`,
+		alternates: { canonical: `/${slug}/` },
+	};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
